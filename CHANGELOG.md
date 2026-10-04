@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.3.0
+
+Severity, a ratchet on the debt and a stricter standard. GRAIN 1.3 has been enforced on the APERTURESyndicate platform since 2026-09-28.
+
+- Severity: a rule listed in `rules_warn` is shown but does not fail the gate and is not written into the debt, so a new rule can enter a project without stopping work. `rules_new_only` asks a rule only of new files.
+- Ratchet: `grain --ratchet` (the pre-commit hook) lowers `baseline.synx` for every fully checked file whose violations went down, so repaid debt cannot come back.
+- `grain:allow` now really silences a finding on its line or the line above; before 1.3 only its form was checked.
+- New rules: `collection-contract` (`list*` returns a collection, `count*` a number), `promise-unhandled`, `switch-exhaustive` (warning, new files only), `secret-literal` (vendor key signatures from `secret_patterns`, every language), `sql-unsafe`, `raw-html` (warning).
+- `grain --fix`: ESLint autofixes and the rename of unambiguous banned verbs together with every reference, through the TypeScript language service (`typescript` is an optional peer dependency).
+- `grain --status` prints a per-unit summary; `grain --json` marks each finding with its severity and is no longer truncated in a pipe.
+- Kotlin and Swift: names dictated by Apple protocols (AppIntents, WidgetKit, WebKit and UIKit delegates, SwiftUI `Shape` and `Layout`) and XCTest `test*` methods are not judged; a Gradle module root named like a banned directory is not a dumping ground; `///` and `//!` doc comments carry tags like any other comment.
+
 ## 1.2.1
 
 - Every message the checker prints — findings, rule descriptions, the report, the baseline header — is in English. The standard text in `docs/` stays in Russian; the English version is on the docs site.

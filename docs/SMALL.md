@@ -13,7 +13,7 @@ GRAIN — минимальный свод правил кода. Соблюда�
    Предикат называется префиксом: is has can should was will must.
    ЗАПРЕЩЕНО: handle process manage do perform execute check init update fetch retrieve calculate compute generate build setup validate transform convert prepare determine deal run trigger
 2. КОНТРАКТ В ИМЕНИ. find* может вернуть null и никогда не бросает. get* гарантирует
-   значение. list* — всегда коллекция. count* — число.
+   значение. list* — всегда коллекция. count* — число, никогда null.
 3. ЧИСЛО НЕСЁТ ЕДИНИЦУ: At Ms Sec Min Hours Days Bytes Kb Mb Gb Cents Ratio Pct Count Index Px Deg Hz Bpm Db (refreshTtlSec, priceCents,
    sizeBytes). Без единицы допустимо только безразмерное: x y z id width height depth port page limit offset version priority.
 4. БУЛЕВО — только с префиксом: is has can should was will must.

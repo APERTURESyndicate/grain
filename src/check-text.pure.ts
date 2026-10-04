@@ -36,7 +36,10 @@ export function listTextFindings(file: string, source: string, commentMark: stri
     // why: отсечь совпадение внутри строкового литерала — грубо, но без парсера иначе никак
     if (isInsideLiteral(line.slice(0, cut))) return
     const isContinuation = index === continuedLine
-    const fault = findCommentFault(line.slice(cut + commentMark.length).trim(), isContinuation)
+    // why: doc-комментарии Swift/Rust (`///`, `//!`) — тот же комментарий с
+    // третьим знаком; без этого тег после `///` читался бы как «/ spec:».
+    const body = line.slice(cut + commentMark.length).replace(/^[/!]/, '').trim()
+    const fault = findCommentFault(body, isContinuation)
     continuedLine = index + 1
     if (fault !== null) findings.push(makeFinding([file, index + 1], 'comment-form', fault))
   })

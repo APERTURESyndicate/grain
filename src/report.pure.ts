@@ -2,7 +2,7 @@ import { type Finding } from './finding.shape.ts'
 
 // why: юнит монорепо — это apps/<svc> и packages/<pkg>; всё остальное живёт
 // в общей зоне и считается одной кучей по первому сегменту
-function getUnit(file: string): string {
+export function getUnit(file: string): string {
   const parts = file.split('/')
   const root = parts[0] ?? file
   return root === 'apps' || root === 'packages' ? parts.slice(0, 2).join('/') : root
@@ -44,6 +44,7 @@ const cliRules: Record<string, string> = {
   'max-lines': 'File length: the file holds more than one role',
   'level-honesty': 'The declared level against what the repository actually holds',
   parse: 'The file did not parse — AST rules did not run on it',
+  'secret-literal': 'A vendor key or token in the source — it belongs in env/secrets',
 }
 
 /** Что проверяет правило и куда идти за развёрнутым объяснением. */
@@ -54,4 +55,55 @@ export function formatExplain(rule: string, own: Record<string, string>, docs: s
     return `No rule "${rule}". Known: ${all}`
   }
   return `${rule}\n\n  ${known}\n\n  In full — ${docs}\n`
+}
+
+function countByUnit(rows: [string, number][]): Map<string, number> {
+  const counted = new Map<string, number>()
+  for (const [file, count] of rows) counted.set(getUnit(file), (counted.get(getUnit(file)) ?? 0) + count)
+  return counted
+}
+
+function deriveMark(debtCount: number, overCount: number): string {
+  if (overCount > 0) return 'red'
+  return debtCount === 0 ? 'clean' : 'in debt'
+}
+
+/**
+ * Сводка по юнитам: долг, новое сверх долга, предупреждения. Отсортирована от
+ * самых чистых — видно, кого добить до нуля.
+ */
+export function formatStatus(
+  owed: [string, number][],
+  { excess, warns }: { excess: Finding[]; warns: Finding[] },
+  version: string,
+): string {
+  const debt = countByUnit(owed)
+  const over = countByUnit(excess.map((finding) => [finding.file, 1]))
+  const warned = countByUnit(warns.map((finding) => [finding.file, 1]))
+  const units = [...new Set([...debt.keys(), ...over.keys(), ...warned.keys()])]
+  const rows = units
+    .map((unit) => ({
+      unit,
+      debtCount: debt.get(unit) ?? 0,
+      overCount: over.get(unit) ?? 0,
+      warnCount: warned.get(unit) ?? 0,
+    }))
+    .sort(
+      (one, other) =>
+        one.debtCount + one.overCount - (other.debtCount + other.overCount) || one.unit.localeCompare(other.unit),
+    )
+    .map(
+      (row) =>
+        `| \`${row.unit}\` | ${deriveMark(row.debtCount, row.overCount)} | ${String(row.debtCount)} | ${String(row.overCount)} | ${String(row.warnCount)} |`,
+    )
+  return [
+    `# GRAIN ${version} — state by unit`,
+    '',
+    '"Debt" is what baseline.synx accepts, "beyond" fails the gate, "warnings" do not.',
+    '',
+    '| Unit | Status | Debt | Beyond | Warnings |',
+    '|---|---|---:|---:|---:|',
+    ...rows,
+    '',
+  ].join('\n')
 }

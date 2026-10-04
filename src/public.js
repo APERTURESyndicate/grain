@@ -2,6 +2,7 @@ import { grain } from './vocabulary.js'
 import { booleanPrefix, noVagueName, verbLexicon } from './rules/naming.js'
 import {
   catchMustAct,
+  collectionContract,
   failCode,
   findGetContract,
   noDefaultExport,
@@ -11,6 +12,8 @@ import { commentForm, noEmojiLog } from './rules/comment.js'
 import { unitSuffix } from './rules/units.js'
 import { dirDepth, fileRole, noDumpFile } from './rules/file.js'
 import { boundaryEffect, explicitParallel, inwardImport } from './rules/boundary.js'
+import { promiseUnhandled, switchExhaustive } from './rules/flow.js'
+import { rawHtml, sqlUnsafe } from './rules/safety.js'
 
 const rules = {
   'verb-lexicon': verbLexicon,
@@ -30,6 +33,11 @@ const rules = {
   'boundary-effect': boundaryEffect,
   'inward-import': inwardImport,
   'explicit-parallel': explicitParallel,
+  'collection-contract': collectionContract,
+  'promise-unhandled': promiseUnhandled,
+  'switch-exhaustive': switchExhaustive,
+  'sql-unsafe': sqlUnsafe,
+  'raw-html': rawHtml,
 }
 
 export const grainPlugin = {

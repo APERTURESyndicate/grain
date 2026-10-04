@@ -19,7 +19,7 @@ import {
 import { listDeadExports } from '../src/check-export.pure.ts'
 import { listEventFindings } from '../src/check-event.pure.ts'
 import { grain, findRuleLevel } from '../src/vocabulary.js'
-import { listUnallowed } from '../src/allow.pure.ts'
+import { listUnallowed } from '../src/gate.pure.ts'
 
 const tester = new RuleTester({ languageOptions: { parser: tsParser } })
 
@@ -377,7 +377,7 @@ describe('осознанное исключение (1.2)', () => {
         makeFinding(4, 'unit-suffix'),
         makeFinding(4, 'verb-lexicon'),
       ],
-      new Map([['one.pure.ts', source]]),
+      () => source.split('\n'),
     )
     expect(kept.map((one) => [one.line, one.rule])).toEqual([
       [1, 'verb-lexicon'],

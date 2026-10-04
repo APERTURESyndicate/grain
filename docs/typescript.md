@@ -1,4 +1,4 @@
-# GRAIN 1.2 — TypeScript
+# GRAIN 1.3 — TypeScript
 
 Дополнение к [ядру стандарта](README.md). Здесь только то, что специфично для TypeScript.
 

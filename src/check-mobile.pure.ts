@@ -9,7 +9,28 @@ const platformNames = new Set([
   'onConfigurationChanged', 'onRequestPermissionsResult', 'onActivityResult', 'onCleared',
   'viewDidLoad', 'viewWillAppear', 'viewDidAppear', 'viewWillDisappear', 'application',
   'makeUIView', 'updateUIView', 'makeCoordinator', 'body', 'toString', 'equals', 'hashCode',
+  // spec: имена диктуют протоколы AppIntents и WidgetKit.
+  'perform', 'placeholder', 'getSnapshot', 'getTimeline', 'recommendations',
+  // spec: имя диктует CPTemplateApplicationSceneDelegate — сцену CarPlay
+  // система зовёт сама, и переименовать метод нельзя.
+  'templateApplicationScene',
+  // spec: имена диктуют делегаты WebKit (WKNavigationDelegate, WKUIDelegate,
+  // WKScriptMessageHandler), ASWebAuthenticationPresentationContextProviding,
+  // UIWindowSceneDelegate и UIViewControllerRepresentable — их зовёт система.
+  'webView', 'webViewWebContentProcessDidTerminate', 'userContentController',
+  'presentationAnchor', 'windowScene', 'makeUIViewController', 'updateUIViewController',
+  'gestureRecognizerShouldBegin', 'imagePickerController', 'imagePickerControllerDidCancel',
+  // spec: статическое свойство протокола AppIntent — имя и тип задаёт Apple.
+  'openAppWhenRun', 'urlSession', 'numberOfPreviewItems', 'previewController',
+  // spec: требование протокола SwiftUI Shape — контур фигуры система берёт из path(in:).
+  'path',
+  // spec: требования протокола SwiftUI Layout — размер и раскладку система берёт отсюда.
+  'sizeThatFits', 'placeSubviews',
 ])
+
+// why: XCTest находит тесты по префиксу `test` — имя метода в `*Tests.swift` диктует фреймворк
+const xcTestCase = /^test[A-Z]/
+const xcTestFile = /Tests\.swift$/
 
 const declaredFunction = /^\s*(?:@\w+\s+)*(?:(?:public|private|internal|protected|open|final|override|suspend|inline|operator|static|class|convenience|@objc|@MainActor|nonisolated|mutating)\s+)*(?:fun|func)\s+([A-Za-z_][A-Za-z0-9_]*)/
 // why: имя переопределения диктует супертип (Modifier.Node.onAttach, ModifierNodeElement.update) —
@@ -71,14 +92,14 @@ export function listMobileFindings(file: string, source: string): Finding[] {
     const declared = declaredFunction.exec(line)
     const name = declared?.[1]
     if (name !== undefined && !platformNames.has(name) && !/^[A-Z]/.test(name)) {
-      const isNameDictated = overridden.test(line) || composeHook.test(name)
+      const isNameDictated = overridden.test(line) || composeHook.test(name) || (xcTestFile.test(file) && xcTestCase.test(name))
       const verbFault = isNameDictated ? null : findVerbFault(name)
       if (verbFault !== null) findings.push(makeFinding(place, 'verb-lexicon', verbFault))
       const nameFault = findNameFault(name)
       if (nameFault !== null) findings.push(makeFinding(place, 'no-vague-name', nameFault))
     }
     const bound = declaredValue.exec(line)
-    if (bound === null) return
+    if (bound === null || platformNames.has(bound[1] ?? '')) return
     const fault = findValueFault(bound[1] ?? '', bound[2], (bound[3] ?? '').trim())
     if (fault !== null) findings.push(makeFinding(place, 'naming', fault))
     const nameFault = findNameFault(bound[1] ?? '')

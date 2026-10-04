@@ -1,7 +1,10 @@
 import { makeFinding, type Finding } from './finding.shape.ts'
 
 type Loaded = {
-  Linter: new () => { verify: (text: string, config: object, file: string) => Message[] }
+  Linter: new () => {
+    verify: (text: string, config: object, file: string) => Message[]
+    verifyAndFix: (text: string, config: object, file: string) => { fixed: boolean; output: string }
+  }
   parser: object
   config: { plugins: object; rules: Record<string, unknown> }
   known: Set<string>
@@ -18,7 +21,7 @@ type Message = {
  * ESLint нужен только здесь и подгружается лениво: pre-commit обязан работать
  * в свежем клоне до bun install, а без него остаются проверки по тексту.
  */
-async function findToolchain(level: number): Promise<Loaded | null> {
+export async function findToolchain(level: number): Promise<Loaded | null> {
   try {
     const [eslint, parser, own] = await Promise.all([
       import('eslint'),
@@ -59,6 +62,16 @@ function listMessageFindings(file: string, messages: Message[], known: Set<strin
   })
 }
 
+/** Конфиг прогона: правила уровня, парсер TS/JSX, без шума чужих директив. */
+export function makeVerifyConfig(loaded: Loaded): object {
+  return {
+    ...loaded.config,
+    files: shapes,
+    languageOptions: { parser: loaded.parser, parserOptions: jsx },
+    linterOptions: { reportUnusedDisableDirectives: 'off' },
+  }
+}
+
 /** Правила по AST: словарь глаголов, единицы, контракты, границы, форма функции. */
 export async function listAstFindings(
   sources: Map<string, string>,
@@ -67,12 +80,7 @@ export async function listAstFindings(
   const loaded = await findToolchain(level)
   if (loaded === null) return { findings: [], isRun: false }
   const linter = new loaded.Linter()
-  const config = {
-    ...loaded.config,
-    files: shapes,
-    languageOptions: { parser: loaded.parser, parserOptions: jsx },
-    linterOptions: { reportUnusedDisableDirectives: 'off' },
-  }
+  const config = makeVerifyConfig(loaded)
   const findings = [...sources].flatMap(([file, text]) =>
     listMessageFindings(file, linter.verify(text, config, file), loaded.known),
   )

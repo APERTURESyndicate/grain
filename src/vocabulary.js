@@ -62,6 +62,10 @@ function readList(key) {
   return value
 }
 
+function readOptional(key) {
+  return entries.get(key) ?? []
+}
+
 function readNumber(key) {
   const [first] = readList(key)
   const parsed = Number(first)
@@ -163,6 +167,9 @@ export const grain = {
     }),
   ),
   effectsNondeterministic: readList('effects_nondeterministic'),
+  rulesWarn: new Set(readOptional('rules_warn')),
+  rulesNewOnly: new Set(readOptional('rules_new_only')),
+  secretPatterns: readOptional('secret_patterns'),
 }
 
 /** Уровень, начиная с которого правило проверяется. L3 добавляет не правила, а гарантию. */
@@ -170,6 +177,11 @@ export function findRuleLevel(rule) {
   if (grain.levelRules[1].includes(rule)) return 1
   if (grain.levelRules[2].includes(rule)) return 2
   return null
+}
+
+/** Строгость правила: warn показывается, но не валит гейт и не пишется в долг. */
+export function findRuleSeverity(rule) {
+  return grain.rulesWarn.has(rule) ? 'warn' : 'error'
 }
 
 /** Слова идентификатора: camelCase, snake_case и CONSTANT_CASE читаются одинаково. */

@@ -1,4 +1,4 @@
-# GRAIN 1.2 — SYNX
+# GRAIN 1.3 — SYNX
 
 Дополнение к [ядру стандарта](README.md).
 

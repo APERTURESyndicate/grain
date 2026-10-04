@@ -14,7 +14,7 @@ The full standard: [docs.aperturesyndicate.com/en/grain/overview](https://docs.a
 
 ## The checker
 
-The standard is held by a machine, not by memory. `grain` reads the same vocabulary file the standard is written from ([`grain.synx`](grain.synx)) and checks TypeScript, JavaScript, Rust, SQL, Kotlin, Swift and SYNX: names, contracts, file roles, directory shape, comments, event subjects, config keys. For TypeScript it runs its own 17 AST rules through ESLint as a library — the project needs no ESLint config of its own.
+The standard is held by a machine, not by memory. `grain` reads the same vocabulary file the standard is written from ([`grain.synx`](grain.synx)) and checks TypeScript, JavaScript, Rust, SQL, Kotlin, Swift and SYNX: names, contracts, file roles, directory shape, comments, event subjects, config keys. For TypeScript it runs its own 22 AST rules through ESLint as a library — the project needs no ESLint config of its own.
 
 Requires [Bun](https://bun.sh).
 
@@ -24,11 +24,14 @@ bun add -d @aperturesyndicate/grain
 
 ```bash
 bun grain                    # staged files — what the pre-commit hook runs
+bun grain --ratchet          # the same, and repaid debt leaves baseline.synx
+bun grain src/billing --fix  # mechanical fixes: ESLint autofixes, banned-verb renames
 bun grain --all              # the whole repository
 bun grain src/billing        # one path, no gate
 bun grain --all --baseline   # record the current debt
 bun grain --audit            # is the declared level actually earned
 bun grain --all --stat       # debt map by module
+bun grain --status           # per-unit summary: debt, beyond the debt, warnings
 bun grain --explain <rule>   # what a rule checks
 bun grain --json             # machine-readable output for CI
 ```
@@ -42,6 +45,8 @@ bun grain --all --baseline   # writes baseline.synx: <file> <rule> <count>
 ```
 
 From then on the gate lets exactly that debt through and **fails on anything new** — new code holds the standard from its first line, old code is repaid a module at a time. Line numbers are deliberately not stored: they shift on any edit above and would turn the debt into a source of false positives.
+
+A new rule can enter without stopping anyone: list it in `rules_warn` and it is shown but neither fails the gate nor reaches the debt; `rules_new_only` asks a rule only of new files. With `--ratchet` the pre-commit hook also lowers `baseline.synx` whenever a checked file got cleaner, so repaid debt cannot come back.
 
 ### Project configuration
 

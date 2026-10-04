@@ -13,8 +13,16 @@ if ! command -v bun >/dev/null 2>&1; then
   exit 0
 fi
 
-if ! bun bin/grain.entry.ts; then
+baseline="baseline.synx"
+before="$(git hash-object "$baseline" 2>/dev/null || true)"
+
+if ! bun bin/grain.entry.ts --ratchet; then
   echo ""
   echo "Commit stopped: the code does not pass GRAIN — see docs/"
   exit 1
+fi
+
+# The ratchet lowered the debt of the checked files — the repaid part goes in the same commit.
+if [ "$before" != "$(git hash-object "$baseline" 2>/dev/null || true)" ]; then
+  git add "$baseline"
 fi

@@ -12,10 +12,10 @@ const roleless = /\.([cm]?js|tsx|jsx|rs|css|md|synx|sql|json|kt|swift)$/
 const pascal = /^[A-Z][A-Za-z0-9]*$/
 
 function findDumpedDir(file: string): string | null {
-  const dumped = file
-    .split(separator)
-    .slice(0, -1)
-    .find((folder) => grain.dirsBanned.has(folder))
+  const folders = file.split(separator).slice(0, -1)
+  // why: корень gradle-модуля (`shared/src/…`) — имя модуля Kotlin Multiplatform,
+  // а не свалка кода; правило про папки-свалки ВНУТРИ исходников.
+  const dumped = folders.find((folder, index) => grain.dirsBanned.has(folder) && folders[index + 1] !== 'src')
   if (dumped === undefined) return null
   return `directory "${dumped}" describes a technique, not a domain — split by domain`
 }

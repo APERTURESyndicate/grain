@@ -1,6 +1,6 @@
 import { type Finding } from './finding.shape.ts'
 
-type Ledger = Map<string, Map<string, number>>
+export type Ledger = Map<string, Map<string, number>>
 
 const place = (finding: Finding) => `${finding.file}\u0000${finding.rule}`
 
@@ -32,12 +32,25 @@ function countFindings(findings: Finding[]): Map<string, number> {
  * и хранение номеров превратило бы baseline в источник ложных срабатываний.
  */
 export function formatBaseline(findings: Finding[], version: string): string {
-  const rows = [...countFindings(findings)]
-    .map(([key, count]) => {
-      const [file, rule] = key.split('\u0000')
-      return `${file ?? ''} ${rule ?? ''} ${String(count)}`
-    })
-    .sort((one, other) => one.localeCompare(other))
+  const rows = [...countFindings(findings)].map(([key, count]) => {
+    const [file, rule] = key.split('\u0000')
+    return `${file ?? ''} ${rule ?? ''} ${String(count)}`
+  })
+  return formatRows(rows, version)
+}
+
+/** Тот же файл долга, собранный из реестра, а не из находок, — для храповика. */
+export function formatLedger(ledger: Ledger, version: string): string {
+  const rows = [...ledger].flatMap(([file, rules]) =>
+    [...rules]
+      .filter(([, count]) => count > 0)
+      .map(([rule, count]) => `${file} ${rule} ${String(count)}`),
+  )
+  return formatRows(rows, version)
+}
+
+function formatRows(unsorted: string[], version: string): string {
+  const rows = [...unsorted].sort((one, other) => one.localeCompare(other))
   return [
     `# GRAIN ${version} — debt taken as given.`,
     '# The gate lets exactly these violations through and fails anything beyond them.',

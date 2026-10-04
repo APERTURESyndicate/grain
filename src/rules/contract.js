@@ -49,6 +49,46 @@ export const findGetContract = {
   },
 }
 
+// why: имя алиаса (TrackList) без проверки типов не раскрыть — судим только
+// по явной форме, чтобы не шуметь на своих типах
+const isAlias = (text) => /^(Promise<)?\s*[A-Z][A-Za-z0-9_.]*\s*>?$/.test(text)
+const isCollection = (text) => /\[\]|\b(Array|ReadonlyArray|Set|ReadonlySet|Map|ReadonlyMap|Record|Iterable|AsyncIterable|Generator|AsyncGenerator)</.test(text)
+const isCount = (text) => /\b(number|bigint)\b/.test(text)
+
+export const collectionContract = {
+  meta: {
+    type: 'problem',
+    docs: { description: 'list* returns a collection, count* a number' },
+    schema: [],
+    messages: {
+      list: 'GRAIN: list* must return a collection (an empty one is not an error). A single value is get/find.',
+      count: 'GRAIN: count* must return a number, never null.',
+    },
+  },
+  create(context) {
+    const verifyReturn = (node, name) => {
+      const [verb] = splitWords(name)
+      if (verb !== 'list' && verb !== 'count') return
+      const returnType = readReturnType(node, context.sourceCode)
+      if (returnType === null || isAlias(returnType)) return
+      if (verb === 'list' && !isCollection(returnType)) context.report({ node, messageId: 'list' })
+      if (verb === 'count' && (!isCount(returnType) || mentionsNothing(returnType))) {
+        context.report({ node, messageId: 'count' })
+      }
+    }
+    return {
+      FunctionDeclaration(node) {
+        if (node.id !== null) verifyReturn(node, node.id.name)
+      },
+      VariableDeclarator(node) {
+        const kind = node.init?.type
+        if (kind !== 'ArrowFunctionExpression' && kind !== 'FunctionExpression') return
+        if (node.id.type === 'Identifier') verifyReturn(node.init, node.id.name)
+      },
+    }
+  },
+}
+
 export const failCode = {
   meta: {
     type: 'problem',
