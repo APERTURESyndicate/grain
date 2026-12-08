@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1
+
+- Two more event participles in the vocabulary: `released` and `scheduled`.
+
 ## 1.3.0
 
 Severity, a ratchet on the debt and a stricter standard. GRAIN 1.3 has been enforced on the APERTURESyndicate platform since 2026-09-28.

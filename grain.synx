@@ -57,9 +57,9 @@ verbs_banned handle process manage do perform execute check init update fetch re
 
 # An event is an accomplished fact, not a command: a subject and a participle.
 # The tail of a subject v1.{domain}.{subject}.{what happened} comes from here.
-event_verbs activated added approved archived banned cancelled changed created decided deleted released scheduled
-event_verbs enrolled executed expired failed followed granted liked normalized paid played released scheduled
-event_verbs published purchased read refunded registered removed requested restored revoked scanned released scheduled
+event_verbs activated added approved archived banned cancelled changed created decided deleted
+event_verbs enrolled executed expired failed followed granted liked normalized paid played
+event_verbs published purchased read refunded registered removed requested restored revoked scanned
 event_verbs submitted unlocked updated uploaded verified released scheduled
 
 # ─────────────────────────────────────────────────────────────
